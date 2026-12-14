@@ -1,0 +1,33 @@
+# music-catalog-cog / evaluator.yaml
+# Per-repo evaluation configuration — ecosystem-standards ADR-0001, ADR-0002
+
+type: pipeline-cog
+
+exemptions:
+  - rule: CD-003
+    reason: >
+      music_rollback.py, reconcile_admin.py, restore_bpm.py,
+      restore_styling.py, relink.py, fingerprint_check.py, link_by_tags.py,
+      library_restore.py, fx_untagged.py, fx_roles.py, fx_playlists.py, owner_edits.py,
+      new_music_redo.py,
+      unlink.py and link_audit.py are operator's
+      command-line tools, run by hand as
+      `python -m music_catalog_cog.music_rollback <run-id>`,
+      `python -m music_catalog_cog.reconcile_admin <command>`,
+      `python -m music_catalog_cog.restore_bpm [--apply]`,
+      `python -m music_catalog_cog.restore_styling [--apply]`,
+      `python -m music_catalog_cog.relink [--path TEXT] [--apply]`,
+      `python -m music_catalog_cog.fingerprint_check [--keep RUN_ID] [--apply]`,
+      `python -m music_catalog_cog.link_by_tags [--apply]`,
+      `python -m music_catalog_cog.library_restore <time> [--apply]`,
+      `python -m music_catalog_cog.fx_untagged propose|apply`,
+      `python -m music_catalog_cog.fx_roles [--write]`,
+      `python -m music_catalog_cog.fx_playlists [--write]`,
+      `python -m music_catalog_cog.owner_edits propose|apply`,
+      `python -m music_catalog_cog.new_music_redo propose|apply`,
+      `python -m music_catalog_cog.unlink <file> [--apply]` and
+      `python -m music_catalog_cog.link_audit`. Their output is
+      the plan, the review or the result, written for the person at the
+      terminal, so they print rather than log. Nothing in the deployed
+      functions imports them.
+    paths: [src/music_catalog_cog/music_rollback.py, src/music_catalog_cog/reconcile_admin.py, src/music_catalog_cog/restore_bpm.py, src/music_catalog_cog/restore_styling.py, src/music_catalog_cog/relink.py, src/music_catalog_cog/fingerprint_check.py, src/music_catalog_cog/link_by_tags.py, src/music_catalog_cog/library_restore.py, src/music_catalog_cog/fx_untagged.py, src/music_catalog_cog/fx_roles.py, src/music_catalog_cog/fx_playlists.py, src/music_catalog_cog/owner_edits.py, src/music_catalog_cog/new_music_redo.py, src/music_catalog_cog/unlink.py, src/music_catalog_cog/link_audit.py]
