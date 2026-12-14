@@ -1,3 +1,10 @@
+## [1.0.1](https://github.com/mini-app-polis/music-catalog-cog/compare/v1.0.0...v1.0.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* run the Lambda handler tests as an integration suite under tests/integration, and describe the Spotify client tests without their history (TEST-021, DOC-017) ([41bf9ba](https://github.com/mini-app-polis/music-catalog-cog/commit/41bf9ba209aa3e5c3d3abfbb1687eca5fd1cd1d3))
+
 # 1.0.0 (2026-12-14)
 
 
