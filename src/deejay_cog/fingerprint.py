@@ -1,0 +1,10 @@
+"""The deejay-fingerprint function's handler, under the name infra gives it.
+
+Keeps infra's handler ``deejay_cog.fingerprint.lambda_handler`` working until
+infra points the function at ``music_catalog_cog.fingerprint.lambda_handler``;
+then this module (and the ``deejay_cog`` package) must be deleted.
+"""
+
+from music_catalog_cog.fingerprint import lambda_handler
+
+__all__ = ["lambda_handler"]
