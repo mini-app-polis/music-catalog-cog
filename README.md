@@ -183,7 +183,8 @@ doppler run --config prd -- uv run python -m music_catalog_cog.reconcile_admin r
 
 ## Running tests
 
-`tests/unit/` holds the tests.
+`tests/unit/` holds the unit tests and `tests/integration/` the tests that
+run the Lambda handlers on SQS events; `uv run pytest` runs both.
 
 ```bash
 uv sync --all-extras

@@ -34,21 +34,6 @@ def _event(*bodies: str) -> dict:
     }
 
 
-@pytest.fixture
-def flows(monkeypatch: pytest.MonkeyPatch) -> dict[str, MagicMock]:
-    """Replace every flow; the tests are about routing, not the flows."""
-    fakes = {mode: MagicMock(name=mode) for mode in worker.MODES}
-    monkeypatch.setattr(worker, "MODES", fakes)
-    return fakes
-
-
-@pytest.fixture
-def reported(monkeypatch: pytest.MonkeyPatch) -> MagicMock:
-    fake = MagicMock()
-    monkeypatch.setattr(worker, "post_run_finding", fake)
-    return fake
-
-
 def test_the_router_covers_exactly_the_modes_the_api_accepts() -> None:
     """The library's modes: the API's DeejayRunRequest must accept these, and
     the set-history modes run on music-history-cog."""
