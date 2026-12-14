@@ -1,7 +1,6 @@
-"""The Spotify client the fingerprint function's second opinion uses.
-
-Carried over from deejay-cog's spotify_sync tests, for the part the
-library keeps (:mod:`music_catalog_cog.spotify_client`).
+"""The Spotify client the fingerprint function's second opinion uses
+(:mod:`music_catalog_cog.spotify_client`): it is built from the three
+credentials, and is None when any is missing or building it fails.
 """
 
 from unittest.mock import MagicMock, patch

@@ -23,14 +23,6 @@ def _event(mode: str) -> dict:
     }
 
 
-@pytest.fixture
-def flows(monkeypatch: pytest.MonkeyPatch) -> dict[str, MagicMock]:
-    fakes = {mode: MagicMock(name=mode) for mode in worker.MODES}
-    monkeypatch.setattr(worker, "MODES", fakes)
-    monkeypatch.setattr(worker, "post_run_finding", MagicMock())
-    return fakes
-
-
 OTHER_MODES = [m for m in worker.MODES if m != intake_worker.INTAKE_MODE]
 
 

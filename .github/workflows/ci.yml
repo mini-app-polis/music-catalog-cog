@@ -38,10 +38,10 @@ jobs:
       profile: python-service
       python-version: "3.14"
       # The unit stage runs tests/unit with no floor; the integration stage
-      # runs tests/unit again (this repository has no integration suite of
-      # its own), and pyproject's coverage floor gates there.
+      # runs tests/unit and tests/integration together, and pyproject's
+      # coverage floor gates there.
       unit-pytest-args: "tests/unit --cov=src --cov-report=term-missing --cov-fail-under=0"
-      integration-pytest-args: "tests/unit --cov=src --cov-report=term-missing"
+      integration-pytest-args: "tests/unit tests/integration --cov=src --cov-report=term-missing"
       # Each function matches the one declared in mini-app-polis/infra, and
       # each deploys through its own role; the deploy refuses an artifact
       # built for anything else. All three are invoked by their SQS queues.
