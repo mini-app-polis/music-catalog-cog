@@ -44,10 +44,8 @@ watcher-cog ──POST /v1/deejay/runs {mode}──▶ api-kaianolevine-com
   A worker refuses any mode it does not run: the message fails and
   dead-letters, so a routing mistake shows up as the dead-letter alarm. Each
   run uses the message id as its run id, so a run can be traced from
-  watcher's log to its report. Infra names the handlers
-  `deejay_cog.<module>.lambda_handler`; this build keeps those names working
-  through the `deejay_cog` shim package until infra points the functions at
-  `music_catalog_cog` (see the [README](../README.md#the-handler-shim)).
+  watcher's log to its report. Each handler is
+  `music_catalog_cog.<module>.lambda_handler`.
 - **library-backfill** and **library-reconcile** are the modes meant to run
   on a schedule, each on its own, so the reconcile has a whole run's time to
   write in: `library-backfill` (the [library job](#the-library-jobs)) and

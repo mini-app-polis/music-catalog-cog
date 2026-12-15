@@ -39,10 +39,7 @@ build-backend = "hatchling.build"
 path = "src/music_catalog_cog/_version.py"
 
 [tool.hatch.build.targets.wheel]
-# src/deejay_cog holds only the handler shims that keep infra's handler names
-# (deejay_cog.library_worker, .intake_worker, .fingerprint) working until
-# infra points the functions at music_catalog_cog; it goes then.
-packages = ["src/music_catalog_cog", "src/deejay_cog"]
+packages = ["src/music_catalog_cog"]
 
 [tool.coverage.run]
 branch = true
