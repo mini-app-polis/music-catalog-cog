@@ -29,11 +29,11 @@ jobs `library-backfill` and `library-reconcile` are also sent on schedules
 declared in infra; either can be run on demand (see
 [PIPELINE.md](docs/PIPELINE.md#running-a-library-job-on-demand)).
 
-| Function | Handler (as infra names it) | Runs |
+| Function | Handler | Runs |
 |----------|-----------------------------|------|
-| `deejay-library` | `deejay_cog.library_worker.lambda_handler` | `library-*` modes and `retag-music`; any other mode fails and dead-letters |
-| `deejay-intake` | `deejay_cog.intake_worker.lambda_handler` | `new-music`, one run at a time; any other mode fails and dead-letters |
-| `deejay-fingerprint` | `deejay_cog.fingerprint.lambda_handler` | one file per message: identifies it by its sound (AcoustID, MusicBrainz) and tags it, or takes a new-music file in |
+| `deejay-library` | `music_catalog_cog.library_worker.lambda_handler` | `library-*` modes and `retag-music`; any other mode fails and dead-letters |
+| `deejay-intake` | `music_catalog_cog.intake_worker.lambda_handler` | `new-music`, one run at a time; any other mode fails and dead-letters |
+| `deejay-fingerprint` | `music_catalog_cog.fingerprint.lambda_handler` | one file per message: identifies it by its sound (AcoustID, MusicBrainz) and tags it, or takes a new-music file in |
 
 The queue message is unchanged:
 `{"type": "deejay.run", "version": 1, "payload": {"mode": "<mode>"}}`, with an
@@ -43,20 +43,6 @@ belongs to music-history-cog.
 **Adding and removing songs:** every case, with what to do and what happens, is in [ADDING-AND-REMOVING-SONGS.md](docs/ADDING-AND-REMOVING-SONGS.md).
 
 **Marking an owner edit:** a file you changed by hand (an intro cut, words censored) is an owner edit, a version with its own catalog entry and plays, never the published song's ([ADR-0008, 2026-11-11](docs/decisions/ADR-0008-catalog-source-of-truth.md#decided-with-the-owner-2026-11-11-owner-edits)). Mark it in the file's tags only, by writing its version in `< >` in the title: `Baby What You Want Me To Do <Intro Cut>`. Identify (for a new file) or the next reconcile (for one already linked) links it to an owner-edit entry; there is no setting on the WCS site. It is not a release label: Clean, Explicit, Radio Edit and an official No Intro Edit stay in `( )` and share the song's entry. Its fingerprint is only a hint at the recording it was cut from, never a reason to hold or relink it, and it is never sent to AcoustID as the official recording; the duplicates step never groups it with the published song's files. See [PIPELINE.md](docs/PIPELINE.md#the-library-jobs).
-
----
-
-## The handler shim
-
-Infra owns the three functions and their handlers, which still name
-`deejay_cog`. So this build also ships a tiny top-level package,
-`src/deejay_cog/`, whose `library_worker`, `intake_worker` and `fingerprint`
-modules only re-export `lambda_handler` from the module of the same name in
-`music_catalog_cog`. It keeps infra's handler names working until infra
-points the functions at `music_catalog_cog`; then the package must be
-deleted (and `src/deejay_cog` removed from `[tool.hatch.build.targets.wheel]`
-in `pyproject.toml`). `tests/unit/test_handler_shims.py` checks that each
-shim handler is the `music_catalog_cog` one.
 
 ---
 
