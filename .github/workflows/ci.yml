@@ -10,9 +10,11 @@ name: CI
 # stage is a job of this one run, so the run's graph shows every stage of a
 # commit with its result.
 #
-# The functions are production's and there are no development ones, so no
-# function-name-development is given: on dev a commit is tested and built,
-# and deploy and verify skip development and say so.
+# On dev a commit also deploys to the three development functions (declared
+# in mini-app-polis/infra), is verified there, and then the release check
+# invokes each with an empty batch: it starts and loads its development
+# settings, and acts on nothing (tests/release_check). The release check
+# reports on the promotion pull request and never blocks it.
 on:
   push:
     branches: [main, dev]
@@ -49,11 +51,19 @@ jobs:
       aws-region: ${{ vars.AWS_REGION }}
       lambda-functions: >-
         [{"handler": "music_catalog_cog.fingerprint.lambda_handler",
-          "function-name": "${{ vars.AWS_FINGERPRINT_FUNCTION_NAME }}", "role-arn": "${{ vars.AWS_FINGERPRINT_DEPLOY_ROLE_ARN }}"},
+          "function-name": "${{ vars.AWS_FINGERPRINT_FUNCTION_NAME }}", "role-arn": "${{ vars.AWS_FINGERPRINT_DEPLOY_ROLE_ARN }}",
+          "function-name-development": "${{ vars.AWS_FINGERPRINT_FUNCTION_NAME_DEVELOPMENT }}", "role-arn-development": "${{ vars.AWS_FINGERPRINT_DEPLOY_ROLE_ARN_DEVELOPMENT }}"},
          {"handler": "music_catalog_cog.library_worker.lambda_handler",
-          "function-name": "${{ vars.AWS_LIBRARY_FUNCTION_NAME }}", "role-arn": "${{ vars.AWS_LIBRARY_DEPLOY_ROLE_ARN }}"},
+          "function-name": "${{ vars.AWS_LIBRARY_FUNCTION_NAME }}", "role-arn": "${{ vars.AWS_LIBRARY_DEPLOY_ROLE_ARN }}",
+          "function-name-development": "${{ vars.AWS_LIBRARY_FUNCTION_NAME_DEVELOPMENT }}", "role-arn-development": "${{ vars.AWS_LIBRARY_DEPLOY_ROLE_ARN_DEVELOPMENT }}"},
          {"handler": "music_catalog_cog.intake_worker.lambda_handler",
-          "function-name": "${{ vars.AWS_INTAKE_FUNCTION_NAME }}", "role-arn": "${{ vars.AWS_INTAKE_DEPLOY_ROLE_ARN }}"}]
+          "function-name": "${{ vars.AWS_INTAKE_FUNCTION_NAME }}", "role-arn": "${{ vars.AWS_INTAKE_DEPLOY_ROLE_ARN }}",
+          "function-name-development": "${{ vars.AWS_INTAKE_FUNCTION_NAME_DEVELOPMENT }}", "role-arn-development": "${{ vars.AWS_INTAKE_DEPLOY_ROLE_ARN_DEVELOPMENT }}"}]
+      # The fingerprint function's development deploy role may also invoke
+      # the library and intake development functions (infra), so the one
+      # release check runs as it for all three.
+      release-check-role-arn: ${{ vars.AWS_FINGERPRINT_DEPLOY_ROLE_ARN_DEVELOPMENT }}
+      release-check-commands: uv run --with boto3 pytest tests/release_check -v -o addopts=
     # The promote App's credentials for the release, the evaluation key and
     # the errors channel's webhook, which the pipeline passes to its stages.
     secrets: inherit
