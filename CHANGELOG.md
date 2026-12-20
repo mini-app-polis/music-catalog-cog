@@ -1,3 +1,10 @@
+## [1.1.3](https://github.com/mini-app-polis/music-catalog-cog/compare/v1.1.2...v1.1.3) (2026-12-20)
+
+
+### Bug Fixes
+
+* **deps:** bump the minor-and-patch group with 2 updates ([7c71e58](https://github.com/mini-app-polis/music-catalog-cog/commit/7c71e5846af0f69d5bb5091fb8216baa69799d6d))
+
 ## [1.1.2](https://github.com/mini-app-polis/music-catalog-cog/compare/v1.1.1...v1.1.2) (2026-12-19)
 
 
