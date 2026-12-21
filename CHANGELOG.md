@@ -1,3 +1,10 @@
+## [1.1.6](https://github.com/mini-app-polis/music-catalog-cog/compare/v1.1.5...v1.1.6) (2026-12-21)
+
+
+### Bug Fixes
+
+* **reconcile:** retry BPM differences held by a split until the split clears ([c7daa36](https://github.com/mini-app-polis/music-catalog-cog/commit/c7daa36382cb19c4935dac37dd213176ec97efb4))
+
 ## [1.1.5](https://github.com/mini-app-polis/music-catalog-cog/compare/v1.1.4...v1.1.5) (2026-12-21)
 
 
