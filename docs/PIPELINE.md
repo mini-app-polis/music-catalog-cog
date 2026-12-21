@@ -927,7 +927,12 @@ and the approvals), up to `LIBRARY_RECONCILE_CHUNK_SIZE` of them, so an
 approval settles on the next run. The report counts them as
 `approved_first`. An approved difference a write run tried and left open (a
 fill-up the catalog refused, a value the API held) is marked `tried` and is
-not put first again; its file is compared again when it changes.
+not put first again; its file is compared again when it changes. A BPM
+difference held because its entry's files are split (two edits at tempos
+1.5 or more apart) is the exception: it is never marked `tried`, so it is
+put first every run and settles on the first run after the split clears,
+though the file itself never changed. Its `bpm_split_held` line is named
+once while the split lasts.
 
 **What is compared:** title (with its version), artist, year, genre, BPM and
 label in the file's ID3 tags, against `POST /v1/catalog/display`. The
