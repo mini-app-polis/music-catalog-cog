@@ -33,7 +33,10 @@ and the approvals), up to ``LIBRARY_RECONCILE_CHUNK_SIZE`` of them, so an
 approval settles on the next run. An approved difference a write run tried
 and left open (a fill-up the catalog refused, a value the API held) is
 marked ``tried`` and not put first again; the file is compared again when it
-changes.
+changes. A BPM difference held because its entry's files are split (below)
+is never marked ``tried``: the split can clear (the other edit moved to its
+own entry) while this file stays as it is, so it is put first every run and
+settles on the first run after the split clears.
 
 **What is compared.** The owned fields (title with its version, artist,
 year, genre, BPM, label) as the file's ID3 tags hold them, against the
@@ -96,7 +99,7 @@ catalog's is not written. Either would hand one file's tempo to the other
 through the entry (library-sync writes the entry's BPM to every file on it),
 run after run. The differences stay open as filed (``bpm_differs``) for the
 owner's review, and a write run names each such entry (``bpm_split_held``)
-when it held an approved one. library-sync writes no BPM to those files
+when it held an approved one, once while the split lasts. library-sync writes no BPM to those files
 either.
 
 **A file whose title names another song** (:func:`names_another_song`: a
@@ -828,6 +831,10 @@ class ReconcileSummary:
     #: Approved BPM differences held because the entry's files hold BPMs
     #: further apart than ``BPM_ROUNDING``: "path: bpm 'a' (entry's files: ...)".
     bpm_split_held: list[str] = field(default_factory=list)
+    #: The open-difference keys behind ``bpm_split_held``, each with its
+    #: line. Never marked ``tried``: the split may clear while the file
+    #: stays as it is, and the approval then settles on the next run.
+    split_held: dict[str, str] = field(default_factory=dict)
     #: Files whose title names another song than their entry's (a likely
     #: wrong link): whole approved kinds were not applied to them, only
     #: what was approved for the file itself.
@@ -1158,9 +1165,11 @@ def _apply_one(
     if bpm_split:
         for d in approved:
             if d.field == "bpm":
-                summary.bpm_split_held.append(
+                line = (
                     f"{row.path}: bpm {d.file_value!r} (the entry's files: {bpm_split})"
                 )
+                summary.bpm_split_held.append(line)
+                summary.split_held[_open_key(d)] = line
         approved = [d for d in approved if d.field != "bpm"]
     settled: set[str] = set()
     kept = [d for d in approved if approvals.side(d) == "file"]
@@ -1488,7 +1497,9 @@ def _reconcile(
                     summary.tried |= {
                         _open_key(d)
                         for d in compared[2]
-                        if approvals.approves(d) and d.field not in settled
+                        if approvals.approves(d)
+                        and d.field not in settled
+                        and _open_key(d) not in summary.split_held
                     }
                 if compared is not None:
                     display = displays.get(row.catalog_id) if row.catalog_id else None
@@ -2185,8 +2196,11 @@ def _record(report: Any, summary: ReconcileSummary, duration_sec: float) -> None
             report.updated("catalog took the file's value", item)
         for item in summary.kept_held:
             report.notice("kept_held", item)
-        for item in summary.bpm_split_held:
-            report.notice("bpm_split_held", item)
+        # Held while the split lasts and compared again every run: named
+        # once, like any held difference an earlier report named.
+        for key, item in summary.split_held.items():
+            if key not in summary.reported_before:
+                report.notice("bpm_split_held", item)
         for item in summary.other_song_held:
             report.notice("other_song_held", item)
     if summary.aborted:

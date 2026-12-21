@@ -283,3 +283,79 @@ def test_a_bpm_the_entrys_files_agree_on_is_still_written(library) -> None:
 
     assert summary.bpm_split_kept == []
     assert _bpm(drive.items[first].data) == "109"
+
+
+def test_a_held_bpm_is_not_marked_tried(library) -> None:
+    drive, api = library
+    first = api.rows[0].drive_file_id
+
+    r = rec.run_reconcile(run_id="r-1", mode=FlowMode.WRITE, drive=drive, api=api)
+
+    assert r.bpm_split_held
+    assert f"{first}|bpm" in r.split_held
+    assert f"{first}|bpm" not in r.tried
+    held = _state_open(drive)
+    assert "tried" not in held[f"{first}|bpm"]
+
+
+def test_a_held_bpm_settles_once_the_split_clears_though_the_file_never_changed(
+    library,
+) -> None:
+    drive, api = library
+    first, second = (row.drive_file_id for row in api.rows)
+    rec.run_reconcile(run_id="r-1", mode=FlowMode.WRITE, drive=drive, api=api)
+    assert api.sent_up == []
+
+    # The owner gives the other edit an entry of its own: the split is gone,
+    # and the first file is just as it was.
+    api.rows[1] = api.rows[1].model_copy(update={"catalog_id": uuid.uuid4()})
+    before = drive.items[first].data
+
+    r = rec.run_reconcile(run_id="r-2", mode=FlowMode.WRITE, drive=drive, api=api)
+
+    assert drive.items[first].data == before  # file wins: nothing written to it
+    assert r.approved_first == 1 and r.reviewed == [first]
+    assert [p.drive_file_id for p in api.sent_up] == [first]
+    assert api.display is not None and api.display.bpm == 99.0
+    assert f"{first}|bpm" not in _state_open(drive)
+    assert second not in r.reviewed
+
+
+def test_a_held_bpm_is_named_once_while_the_split_lasts(library) -> None:
+    drive, api = library
+
+    first_run = rec.run_reconcile(
+        run_id="r-1", mode=FlowMode.WRITE, drive=drive, api=api
+    )
+    second_run = rec.run_reconcile(
+        run_id="r-2", mode=FlowMode.WRITE, drive=drive, api=api
+    )
+
+    # Compared again (still approved and not tried), still held...
+    assert second_run.split_held == first_run.split_held
+    # ...and named in the first report only.
+    assert _split_notices(first_run) and _split_notices(second_run) == []
+
+
+def _state_open(drive: FakeDrive) -> dict[str, dict[str, str]]:
+    store = StateFile(drive, STATE, rec.OPEN_NAME)
+    return dict((store.load() or {}).get("open") or {})
+
+
+class _Report:
+    """A run report that keeps its notices and ignores the rest."""
+
+    def __init__(self) -> None:
+        self.notices: list[tuple[str, str]] = []
+
+    def notice(self, kind: str, text: str) -> None:
+        self.notices.append((kind, text))
+
+    def __getattr__(self, _name: str) -> Any:
+        return lambda *_args, **_kwargs: None
+
+
+def _split_notices(summary: rec.ReconcileSummary) -> list[str]:
+    report = _Report()
+    rec._record(report, summary, 0.0)
+    return [text for kind, text in report.notices if kind == "bpm_split_held"]
