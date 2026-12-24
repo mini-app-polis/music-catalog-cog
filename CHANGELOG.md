@@ -1,3 +1,9 @@
+## [1.1.13](https://github.com/mini-app-polis/music-catalog-cog/compare/v1.1.12...v1.1.13) (2026-12-24)
+
+### Bug Fixes
+
+* **deps:** bump miniapppolis-common-utils to 9.34.1 ([56f6605](https://github.com/mini-app-polis/music-catalog-cog/commit/56f6605bbed5d7d6bf41db5780d9026975ac843d))
+
 ## [1.1.12](https://github.com/mini-app-polis/music-catalog-cog/compare/v1.1.11...v1.1.12) (2026-12-23)
 
 ### Bug Fixes
